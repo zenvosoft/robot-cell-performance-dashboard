@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>Robots</h1>{{if can $ "supervisor"}}<a class="button" href="/robots/new">Add robot</a>{{end}}</div>
+<form method="get" class="filters"><input type="search" name="q" value="{{.D.Q}}" placeholder="Code, name, maker or cell" aria-label="Search"><button type="submit">Search</button></form>
+<div class="table-wrap"><table><thead><tr><th>Robot</th><th>Cell</th><th>Type</th><th>Serial number</th><th>In use</th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td><a href="/robots/{{.ID}}">{{.Label}}</a></td><td>{{.Cell.Label}}</td><td>{{.Type}}</td><td>{{.Serial}}</td><td>{{if .Active}}{{badge "good" "Yes"}}{{else}}{{badge "muted" "No"}}{{end}}</td></tr>
+{{else}}<tr><td colspan="5" class="empty">No robots found.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

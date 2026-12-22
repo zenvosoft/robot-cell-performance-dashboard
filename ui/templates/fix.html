@@ -1,0 +1,16 @@
+{{define "content"}}
+{{$x := .D.X}}{{$e := $x.Effect}}
+<div class="page-head"><h1>{{$x.Title}}</h1><div class="actions">{{if and (can $ "supervisor") (eq $x.State "open")}}<a class="button ghost" href="/fixes/{{$x.ID}}/edit">Edit</a>{{end}}<a href="/fixes">Back</a></div></div>
+<div class="grid two"><section class="card"><dl class="facts"><dt>State</dt><dd>{{template "fixstate" $x}}</dd><dt>Against</dt><dd><a href="/faults?code={{$x.CodeID}}">{{$x.Code.Label}}</a></dd>
+<dt>Robot</dt><dd>{{if $x.RobotID}}<a href="/robots/{{$x.RobotID}}">{{$x.Robot.Label}}</a>{{else}}all robots{{end}}</dd><dt>Responsible</dt><dd>{{or $x.Owner "–"}}</dd><dt>Finish by</dt><dd>{{or $x.Due "–"}}</dd>
+{{if not $x.DoneAt.IsZero}}<dt>Carried out</dt><dd>{{datetime $x.DoneAt}}</dd>{{end}}{{if $x.Tries}}<dt>Tried without success</dt><dd>{{$x.Tries}} times</dd>{{end}}</dl>{{if $x.Note}}<p class="note">{{$x.Note}}</p>{{end}}</section>
+{{if not $x.DoneAt.IsZero}}<section class="card"><h2>Effect</h2><div class="scroll"><table><thead><tr><th></th><th class="num">Faults</th><th class="num">Cycles</th><th class="num">per 1000 cycles</th></tr></thead><tbody>
+<tr><td>{{$e.Days}} days before</td><td class="num">{{$e.Before}}</td><td class="num">{{$e.BeforeCycles}}</td><td class="num">{{if $e.BeforeCycles}}{{num $e.BeforeRate}}{{else}}–{{end}}</td></tr>
+<tr><td>{{$e.Days}} days after</td><td class="num">{{$e.After}}</td><td class="num">{{$e.AfterCycles}}</td><td class="num">{{if $e.AfterCycles}}{{num $e.AfterRate}}{{else}}–{{end}}</td></tr></tbody></table></div>
+{{if and $e.Known $e.Before}}<p><strong>{{if gt $e.Change 0.0}}+{{end}}{{pct $e.Change}}</strong> faults per 1000 cycles</p>{{else}}<p class="hint">There is not enough data on both sides for a comparison.</p>{{end}}
+<p class="hint">Both periods have the same length, at most 30 days, and meet at the full hour of the work. A rare fault needs time: with 3 faults before, none after may still be chance.</p></section>{{end}}
+{{if can $ "supervisor"}}{{if eq $x.State "open"}}<section class="card"><h2>Carried out</h2><form method="post" action="/fixes/{{$x.ID}}/done">{{csrf $}}{{input .D.F "at" "When" "datetime-local" "required"}}<button type="submit">Record</button></form></section>
+{{else if eq $x.State "done"}}<section class="card"><h2>Result</h2><form method="post" action="/fixes/{{$x.ID}}/result">{{csrf $}}<div class="field"><label for="n">How do you know?</label><input id="n" name="note" maxlength="500" required></div>
+<div class="field"><label for="w">Result</label><select id="w" name="worked"><option value="on">It worked, close it</option><option value="">It did not work, open it again</option></select></div><button type="submit">Save</button></form></section>{{end}}{{end}}
+{{template "history" .D.History}}</div>
+{{end}}

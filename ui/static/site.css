@@ -1,0 +1,53 @@
+/* Styles specific to robot performance. */
+:root{--robot:#b4400f;--robot-light:#e8a98c;--best:#166534}
+.flash.warning{background:var(--warn-bg);color:var(--warn)}
+.filters .field{margin:0}
+.filters .check{margin:0 0 .5rem}
+.page-head .filters{margin:0}
+td small{color:var(--muted)}
+.scroll{overflow-x:auto}
+.steps{margin:0;padding-left:1.4rem;line-height:2}
+.tiles{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));margin-bottom:1rem}
+.tile{margin:0;border-top:5px solid #b7c0c9}
+.tile.working{border-top-color:var(--good)}
+.tile.standing{border-top-color:#d97706}
+.tile.fault{border-top-color:var(--bad);background:#fff7f7}
+.tile p{margin:.35rem 0}
+.tile small,.today{color:var(--muted)}
+.tile-head{display:flex;justify-content:space-between;gap:.5rem;align-items:flex-start}
+.tile-head h2{margin:0;overflow-wrap:anywhere}
+.cause a{font-weight:600;color:var(--bad)}
+svg{display:block;width:100%;height:auto}
+svg.sparks{height:44px;margin:.5rem 0}
+.sparks .ok{fill:var(--robot-light)}
+.sparks .broken{fill:var(--bad)}
+.sparks .nok{fill:var(--text)}
+.chart{overflow-x:auto}
+.chart svg{min-width:560px}
+.gridline{stroke:var(--line);stroke-width:1}
+.axis{font-size:13px;fill:var(--muted)}
+.name{font-size:14px;fill:var(--text);font-weight:600}
+.whisker{stroke:var(--muted);stroke-width:2}
+.box{fill:var(--robot-light);stroke:var(--robot)}
+.box.best{fill:#a7d8b8;stroke:var(--best)}
+.median{stroke:var(--text);stroke-width:4}
+.target{stroke:var(--info);stroke-width:2;stroke-dasharray:7 5}
+.trend{fill:none;stroke:var(--robot);stroke-width:3}
+.p90{fill:none;stroke:var(--robot-light);stroke-width:2}
+.dot{fill:var(--robot)}
+.heat td,.heat th{padding:.45rem .6rem}
+.heat-cell{border-left:1px solid var(--line);min-width:4rem}
+.heat-cell small{display:block;color:inherit}
+.long{max-width:34rem;overflow-wrap:anywhere;white-space:pre-line}
+.time{white-space:nowrap}
+.gap{margin-top:1rem}
+.entry{margin:0 0 .6rem;overflow-wrap:anywhere}
+.entry small{color:var(--muted)}
+.note{white-space:pre-wrap;overflow-wrap:anywhere}
+button.small{padding:.25rem .6rem;font-size:.9rem}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 1rem;padding:1rem;min-width:0}
+legend{font-weight:600;padding:0 .4rem}
+pre{overflow-x:auto;background:#eef1f4;padding:.75rem;border-radius:6px}
+.bar{grid-template-columns:minmax(70px,32%) 1fr 6.8rem}
+.bar-value{text-align:right}
+@media print{rect,.heat-cell,.bar-fill{print-color-adjust:exact;-webkit-print-color-adjust:exact}}

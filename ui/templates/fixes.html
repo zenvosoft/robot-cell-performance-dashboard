@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>Fixes</h1>{{if can $ "supervisor"}}<a class="button" href="/fixes/new">Plan a fix</a>{{end}}</div>
+<form method="get" class="filters">{{choose .D.F "state" "State" .D.States}}{{choose .D.F "robot" "Robot" .D.Robots}}<button type="submit">Show</button></form>
+<div class="table-wrap"><table><thead><tr><th>Fix</th><th>Against</th><th>Robot</th><th>State</th><th>Responsible</th><th>Finish by</th><th class="num">Faults per 1000 cycles</th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td><a href="/fixes/{{.ID}}">{{.Title}}</a></td><td>{{.Code.Label}}</td><td>{{or .Robot.Code "all"}}</td><td>{{template "fixstate" .}}</td><td>{{.Owner}}</td><td>{{.Due}}</td><td class="num">{{template "effect" .Effect}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No fixes found.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+<p class="hint">A reset clears a fault. A fix keeps it away. The last column shows the rate before → after the work.</p>
+{{end}}

@@ -1,0 +1,23 @@
+{{define "content"}}
+{{$a := .D.A}}
+<div class="page-head"><h1>Fault analysis</h1><div class="actions"><button type="button" class="ghost" data-print>Print</button><a class="button ghost" href="{{.D.Export}}">Export CSV</a></div></div>
+<form method="get" class="filters">{{input .D.F "from" "From" "date"}}{{input .D.F "to" "To (included)" "date"}}{{choose .D.F "robot" "Robot" .D.Robots}}{{choose .D.F "program" "Program" .D.Programs}}{{choose .D.F "cell" "Cell" .D.Cells}}<button type="submit">Show</button></form>
+{{formerror .D.F}}
+<div class="stats">
+<div class="stat"><strong>{{$a.Total.Faults}}</strong><span>Faults, {{$a.Total.Short}} of them short stops</span></div>
+<div class="stat"><strong>{{dur $a.Total.Down}}</strong><span>Time in faults</span></div>
+<div class="stat"><strong>{{if $a.Total.Faults}}{{dur $a.Total.MeanFault}}{{else}}–{{end}}</strong><span>Mean length</span></div>
+<div class="stat"><strong>{{if $a.Total.N}}{{num $a.Total.PerThousand}}{{else}}–{{end}}</strong><span>Faults per 1000 cycles</span></div>
+</div>
+{{if $a.Unassigned}}<p class="flash warning">{{$a.Unassigned}} fault codes have no category yet. <a href="/codes">Fault codes</a></p>{{end}}
+<h2>Codes and robots</h2>
+<div class="table-wrap"><table class="heat"><thead><tr><th>Code</th><th class="num">Faults</th><th class="num">Time</th><th class="num">Share</th>{{range $a.Robots}}<th class="num"><a href="/robots/{{.ID}}">{{.Code}}</a></th>{{end}}{{if can $ "supervisor"}}<th></th>{{end}}</tr></thead><tbody>
+{{range .D.Rows}}{{$r := .}}<tr><td><a href="/faults?code={{.Code.ID}}&amp;from={{$.D.F.Get "from"}}&amp;to={{$.D.F.Get "to"}}">{{.Code.Label}}</a><br><small>{{.Code.CategoryText}}</small></td><td class="num">{{.N}}</td><td class="num">{{dur .Down}}</td><td class="num">{{pct .Share}}</td>{{range .Cells}}<td class="num heat-cell"{{if .N}} style="background:rgba(180,64,15,{{.Shade}})"{{end}}>{{if .N}}{{.N}}<small>{{if .Rate}}{{.Rate}}{{end}}</small>{{end}}</td>{{end}}{{if can $ "supervisor"}}<td><a href="/fixes/new?code={{.Code.ID}}">Plan a fix</a></td>{{end}}</tr>
+{{else}}<tr><td colspan="6" class="empty">No faults in this period.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+<p class="hint">Codes with the most lost time come first. In the columns of the robots: number of faults, below it faults per 1000 cycles of that robot. The darkest field of a row is the robot with the highest rate. A code that only one robot has points to that robot; a code that all have points to the program, the parts or the tool design.</p>
+<div class="grid two">
+<section class="card"><h2>By category (time, number)</h2>{{bars .D.Categories}}</section>
+<section class="card"><h2>By hour of the day (time, number)</h2>{{bars .D.Hours}}</section>
+</div>
+{{end}}

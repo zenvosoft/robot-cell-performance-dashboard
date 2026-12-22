@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="/cells">Back</a></div>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}<input type="hidden" name="version" value="{{.D.F.Get "version"}}">
+<div class="form-grid">{{input .D.F "code" "Code" "text" "required" "maxlength=30"}}{{input .D.F "name" "Name" "text" "maxlength=80"}}{{input .D.F "area" "Area" "text" "maxlength=80"}}</div>
+<button type="submit">Save</button></form>
+{{end}}

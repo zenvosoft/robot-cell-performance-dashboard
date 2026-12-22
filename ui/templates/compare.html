@@ -1,0 +1,34 @@
+{{define "content"}}
+{{$c := .D.C}}{{$one := $c.Program.ID}}
+<div class="page-head"><h1>Compare robots{{if $one}}, {{$c.Program.Label}}{{end}}</h1><div class="actions"><button type="button" class="ghost" data-print>Print</button><a class="button ghost" href="{{.D.Export}}">Export CSV</a></div></div>
+<form method="get" class="filters">{{choose .D.F "program" "Program (empty: overview)" .D.Programs}}{{choose .D.F "cell" "Cell" .D.Cells}}{{input .D.F "from" "From" "date"}}{{input .D.F "to" "To (included)" "date"}}<button type="submit">Show</button></form>
+{{formerror .D.F}}
+<div class="stats">
+<div class="stat"><strong>{{$c.Total.N}}</strong><span>Cycles</span></div>
+<div class="stat"><strong>{{if $c.Total.N}}{{num $c.Total.PerThousand}}{{else}}–{{end}}</strong><span>Faults per 1000 cycles</span></div>
+<div class="stat"><strong>{{dur $c.Total.Down}}</strong><span>Time in faults</span></div>
+<div class="stat"><strong>{{dur $c.Lost}}</strong><span>Lost against the best robot</span></div>
+</div>
+{{if $one}}
+{{with .D.Chart}}<section class="card"><h2>Own cycle time in seconds</h2><div class="chart"><svg viewBox="-90 0 810 {{printf "%.0f" .Full}}" role="img" aria-label="Spread of cycle times by robot">{{$ch := .}}
+{{range .Ticks}}<line class="gridline" x1="{{printf "%.1f" .Pos}}" x2="{{printf "%.1f" .Pos}}" y1="0" y2="{{printf "%.0f" $ch.H}}"/><text class="axis" x="{{printf "%.1f" .Pos}}" y="{{printf "%.0f" $ch.H}}" dy="18" text-anchor="middle">{{.Label}}</text>{{end}}
+{{if .Target}}<line class="target" x1="{{printf "%.1f" .Target}}" x2="{{printf "%.1f" .Target}}" y1="0" y2="{{printf "%.0f" .H}}"/>{{end}}
+{{range .Rows}}<g transform="translate(0 {{printf "%.0f" .Y}})"><title>{{.Title}}</title><text class="name" x="-10" dy="5" text-anchor="end">{{.Label}}</text><line class="whisker" x1="{{printf "%.1f" .P10}}" x2="{{printf "%.1f" .P90}}" y1="0" y2="0"/><rect class="box{{if .Best}} best{{end}}" x="{{printf "%.1f" .P25}}" y="-9" width="{{printf "%.1f" .Width}}" height="18"/><line class="median" x1="{{printf "%.1f" .P50}}" x2="{{printf "%.1f" .P50}}" y1="-12" y2="12"/></g>{{end}}</svg></div>
+<p class="hint">Box: the middle half of the cycles. Thick line: median. Thin line: from the fastest 10% to the slowest 10%.{{if .Target}} Dashed line: target {{num $c.Program.Target}} s.{{end}} Own time = cycle time − waiting time.</p></section>{{end}}
+<div class="table-wrap"><table><thead><tr><th>Robot</th><th class="num">Cycles</th><th class="num">Median s</th><th class="num">Against best</th><th class="num">9 of 10 below s</th><th class="num">Waiting s</th><th class="num">Lost time</th><th class="num">Against reference</th><th class="num">Reduced speed</th><th class="num">Bad</th></tr></thead><tbody>
+{{range $c.Rows}}<tr><td><a href="/robots/{{.Robot.ID}}?program={{$one}}">{{.Robot.Label}}</a> <small>{{.Cell.Code}}</small></td><td class="num">{{.N}}</td>{{if .Timed}}<td class="num"><strong>{{num .Median}}</strong></td><td class="num">{{if .Best}}{{badge "good" "Best"}}{{else if .Compared}}+{{pct .Behind}}{{else if not .Enough}}<small>under {{$c.Min}} cycles</small>{{else}}–{{end}}</td><td class="num">{{num .P90}}</td><td class="num">{{num .MeanWait}}</td><td class="num">{{if .Compared}}{{dur .Lost}}{{else}}–{{end}}</td><td class="num">{{if .HasRef}}{{if ge .Drift 0.0}}+{{end}}{{pct .Drift}}{{else}}–{{end}}</td>{{else}}<td colspan="6" class="num hint">no undisturbed cycle</td>{{end}}<td class="num">{{pct .SlowShare}}</td><td class="num">{{pct .NOKShare}}</td></tr>
+{{else}}<tr><td colspan="10" class="empty">No cycles in this period.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">Lost time = cycles × (median − median of the best robot). Interrupted cycles are not in the cycle times. Reduced speed: share of cycles with less than 100% speed on the robot. This often explains a slow robot.</p>
+{{else}}
+<h2>Differences by program</h2>
+<div class="table-wrap"><table><thead><tr><th>Program</th><th class="num">Robots compared</th><th class="num">Cycles</th><th>Fastest</th><th>Slowest</th><th class="num">Lost time</th><th class="num">Target s</th></tr></thead><tbody>
+{{range $c.Gaps}}<tr><td><a href="/compare?program={{.Program.ID}}&amp;from={{$.D.F.Get "from"}}&amp;to={{$.D.F.Get "to"}}&amp;cell={{$.D.F.Get "cell"}}">{{.Program.Label}}</a></td><td class="num">{{.Robots}}</td><td class="num">{{.N}}</td><td>{{.Best.Robot.Code}} {{num .Best.Median}} s</td><td>{{if gt .Robots 1}}{{.Worst.Robot.Code}} {{num .Worst.Median}} s <small>+{{pct .Worst.Behind}}</small>{{else}}<small>only one robot</small>{{end}}</td><td class="num">{{if gt .Robots 1}}{{dur .Lost}}{{else}}–{{end}}</td><td class="num">{{if .Program.Target}}{{num .Program.Target}}{{if .OverGoal}} {{badge "warn" "Missed by all"}}{{end}}{{else}}–{{end}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No program has a robot with at least {{$c.Min}} undisturbed cycles in this period.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+<h2>Faults</h2>
+<div class="table-wrap"><table><thead><tr><th>Robot</th><th class="num">Cycles</th><th class="num">Faults</th><th class="num">per 1000 cycles</th><th class="num">Short stops</th><th class="num">Running time between faults</th><th class="num">Mean length</th><th class="num">Time in faults</th><th class="num">Technical availability</th></tr></thead><tbody>
+{{range $c.Rows}}<tr><td><a href="/robots/{{.Robot.ID}}">{{.Robot.Label}}</a>{{if and .Compared (eq .Robot.ID $c.FaultLow)}} {{badge "good" "Fewest"}}{{end}}</td><td class="num">{{.N}}</td><td class="num"><a href="/faults?robot={{.Robot.ID}}&amp;from={{$.D.F.Get "from"}}&amp;to={{$.D.F.Get "to"}}">{{.Faults}}</a></td><td class="num">{{if .N}}<strong>{{num .PerThousand}}</strong>{{else}}–{{end}}</td><td class="num">{{.Short}}</td><td class="num">{{if .Faults}}{{dur .Between}}{{else}}–{{end}}</td><td class="num">{{if .Faults}}{{dur .MeanFault}}{{else}}–{{end}}</td><td class="num">{{dur .Down}}</td><td class="num">{{if or .N .Faults}}{{pct .Availability}}{{else}}–{{end}}</td></tr>
+{{else}}<tr><td colspan="9" class="empty">No cycles and no faults in this period.</td></tr>{{end}}</tbody></table></div>
+<section class="card"><h2>Faults per 1000 cycles (number of faults)</h2>{{bars .D.Rates}}</section>
+<p class="hint">Technical availability = running time ÷ (running time + time in faults). Running time is the length of all cycles without the time in faults. Time without work is in neither, so this is not OEE.</p>
+{{end}}

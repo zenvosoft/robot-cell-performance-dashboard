@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>Programs</h1>{{if can $ "supervisor"}}<a class="button" href="/programs/new">Add program</a>{{end}}</div>
+<form method="get" class="filters"><input type="search" name="q" value="{{.D.Q}}" placeholder="Code or name" aria-label="Search"><button type="submit">Search</button></form>
+<div class="table-wrap"><table><thead><tr><th>Program</th><th class="num">Target s</th><th>In use</th><th></th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td><a href="/compare?program={{.ID}}">{{.Label}}</a></td><td class="num">{{if .Target}}{{num .Target}}{{else}}–{{end}}</td><td>{{if .Active}}{{badge "good" "Yes"}}{{else}}{{badge "muted" "No"}}{{end}}</td><td>{{if can $ "supervisor"}}<a href="/programs/{{.ID}}/edit">Edit</a>{{end}}</td></tr>
+{{else}}<tr><td colspan="4" class="empty">No programs found. Robots add them with their first cycle.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+<p class="hint">Robots are compared when they send the same program code. Use one code for the same work, and different codes when the paths differ.</p>
+{{end}}

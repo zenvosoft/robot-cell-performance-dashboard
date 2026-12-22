@@ -1,0 +1,11 @@
+{{define "history"}}<section class="card"><h2>Changes</h2>{{range .}}<p class="entry"><small>{{datetime .CreatedAt}}, {{.Actor}}</small><br><strong>{{.Action}}</strong> {{.Detail}}</p>{{else}}<p class="empty">Nothing recorded.</p>{{end}}</section>{{end}}
+
+{{define "state"}}{{if eq .State "working"}}{{badge "good" .StateText}}{{else if eq .State "fault"}}{{badge "bad" .StateText}}{{else if eq .State "standing"}}{{badge "warn" .StateText}}{{else}}{{badge "muted" .StateText}}{{end}}{{end}}
+
+{{define "sparks"}}{{if .}}<svg class="sparks" viewBox="0 0 200 40" role="img" aria-label="Own time of the last cycles" preserveAspectRatio="none">{{range .}}<rect class="{{.Class}}" x="{{printf "%.1f" .X}}" y="{{printf "%.1f" .Y}}" width="{{printf "%.1f" .W}}" height="{{printf "%.1f" .H}}"><title>{{.Title}}</title></rect>{{end}}</svg>{{end}}{{end}}
+
+{{define "faultend"}}{{if .Open}}{{badge "bad" "Open"}} <small>{{dur .Length}}</small>{{else}}{{dur .Length}}{{end}}{{if .Void}} {{badge "muted" "Does not count"}}{{end}}{{end}}
+
+{{define "fixstate"}}{{if eq .State "worked"}}{{badge "good" .StateText}}{{else if eq .State "done"}}{{badge "info" .StateText}}{{else}}{{badge "warn" .StateText}}{{end}}{{if .Late}} {{badge "bad" "Late"}}{{end}}{{end}}
+
+{{define "effect"}}{{if .Known}}{{num .BeforeRate}} → {{num .AfterRate}}{{if .Before}} <small>({{if gt .Change 0.0}}+{{end}}{{pct .Change}})</small>{{end}}{{else}}–{{end}}{{end}}

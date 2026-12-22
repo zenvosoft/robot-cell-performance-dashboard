@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="{{if .D.ID}}/fixes/{{.D.ID}}{{else}}/fixes{{end}}">Back</a></div>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}<input type="hidden" name="version" value="{{.D.F.Get "version"}}">
+{{input .D.F "title" "What will be done" "text" "required" "maxlength=120" "placeholder=Replace the hose of the gripper with a longer one"}}
+<div class="form-grid">{{choose .D.F "code_id" "Against the fault" .D.Codes "required"}}{{choose .D.F "robot_id" "Robot (empty: all)" .D.Robots}}{{input .D.F "owner" "Responsible" "text" "maxlength=80"}}{{input .D.F "due" "Finish by" "date"}}</div>
+{{textarea .D.F "note" "Cause and plan" "maxlength=2000"}}
+<button type="submit">Save</button></form>
+{{end}}

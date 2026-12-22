@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>Fault log</h1><a class="button ghost" href="{{.D.Export}}">Export CSV</a></div>
+<form method="get" class="filters">{{input .D.F "from" "From" "date"}}{{input .D.F "to" "To (included)" "date"}}{{choose .D.F "robot" "Robot" .D.Robots}}{{choose .D.F "code" "Code" .D.Codes}}{{choose .D.F "category" "Category" .D.Categories}}{{input .D.F "q" "Text" "search"}}{{checkbox .D.F "open" "Open only"}}<button type="submit">Show</button></form>
+{{formerror .D.F}}
+<div class="table-wrap"><table><thead><tr><th>Start</th><th>Robot</th><th>Fault</th><th>Program</th><th>Length</th><th>Note</th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td class="time"><a href="/faults/{{.ID}}">{{datetime .At}}</a></td><td>{{.Robot.Label}}</td><td>{{.Code.Label}}{{if .Also}}<br><small>also {{join .Also ", "}}</small>{{end}}</td><td>{{.Program.Code}}</td><td>{{template "faultend" .}}</td><td class="long">{{.Note}}</td></tr>
+{{else}}<tr><td colspan="6" class="empty">No faults found.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

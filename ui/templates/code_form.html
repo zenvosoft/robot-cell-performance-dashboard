@@ -1,0 +1,7 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="/codes">Back</a></div>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}<input type="hidden" name="version" value="{{.D.F.Get "version"}}">
+<div class="form-grid">{{input .D.F "code" "Code, as the robots send it" "text" "required" "maxlength=40"}}{{input .D.F "text" "Text" "text" "maxlength=200"}}{{choose .D.F "category" "Category" .D.Categories}}</div>
+{{textarea .D.F "remedy" "What to do at the robot" "maxlength=2000"}}
+<button type="submit">Save</button></form>
+{{end}}

@@ -1,0 +1,23 @@
+{{define "content"}}
+{{$b := .D.B}}
+<div class="page-head"><h1>Live{{if $b.Settings.Site}}, {{$b.Settings.Site}}{{end}}</h1><form method="get" class="filters">{{choose .D.F "cell" "Cell" .D.Cells}}<button type="submit">Show</button></form></div>
+<div id="live" data-refresh="10">
+{{if not .D.Tiles}}<section class="card"><h2>Start here</h2><ol class="steps"><li><a href="/cells">Cells</a></li><li><a href="/robots">Robots</a> with the code that they send</li><li>A token under API tokens, so that a controller or gateway can send cycles and faults. Old data can be imported as CSV.</li></ol></section>
+{{else}}
+<div class="stats">
+<div class="stat good"><strong>{{$b.Working}}</strong><span>Working</span></div>
+<div class="stat{{if $b.Standing}} warn{{end}}"><strong>{{$b.Standing}}</strong><span>Standing</span></div>
+<div class="stat{{if $b.Faulty}} bad{{end}}"><strong>{{$b.Faulty}}</strong><span>In fault</span></div>
+<div class="stat"><strong>{{$b.Today.N}}</strong><span>Cycles today</span></div>
+<div class="stat"><strong>{{if $b.Today.N}}{{num $b.Today.PerThousand}}{{else}}–{{end}}</strong><span>Faults per 1000 cycles today</span></div>
+</div>
+{{range $b.Notes}}<p class="flash {{if eq .Kind "bad"}}error{{else}}warning{{end}}"><strong>{{.Robot.Code}}</strong> {{.Text}} <a href="{{.Link}}">Show</a></p>{{end}}
+<div class="tiles">{{range .D.Tiles}}<section class="card tile {{.State}}">
+<div class="tile-head"><h2><a href="/robots/{{.Robot.ID}}">{{.Robot.Label}}</a></h2>{{template "state" .}}</div>
+{{if eq .State "fault"}}<p class="cause"><a href="/faults/{{.Fault.ID}}">{{.Fault.Code.Label}}</a><br><small>for {{dur .Fault.Length}}{{if .Fault.TakenBy}}, {{.Fault.TakenBy}} looks after it{{else}}, nobody looks after it{{end}}</small></p>
+{{else if .Bars}}<p>{{.Program.Label}}<br><small>last cycle {{num .Last.Own}} s, {{ago .Last.End}}</small></p>{{else}}<p class="hint">Waiting for the first cycle.</p>{{end}}
+{{template "sparks" .Sparks}}
+<p class="today">{{.Today.N}} cycles, {{.Today.Faults}} faults today{{if .Today.NOK}}, {{.Today.NOK}} bad{{end}}</p></section>{{end}}</div>
+<p class="hint">The small bars are the own times of the last 50 cycles. Red: interrupted by a fault. Dark: bad result.</p>{{end}}
+</div>
+{{end}}

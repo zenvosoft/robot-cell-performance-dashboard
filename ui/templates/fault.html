@@ -1,0 +1,21 @@
+{{define "content"}}
+{{$r := .D.R}}
+<div class="page-head"><h1>{{$r.Code.Label}}</h1><a href="/faults">Fault log</a></div>
+<div class="grid two"><section class="card"><dl class="facts">
+<dt>Robot</dt><dd><a href="/robots/{{$r.Robot.ID}}">{{$r.Robot.Label}}</a></dd><dt>Program</dt><dd>{{or $r.Program.Label "–"}}</dd>
+<dt>Start</dt><dd>{{datetime $r.At}} ({{clock $r.At}})</dd><dt>Length</dt><dd>{{template "faultend" $r}}</dd>
+<dt>Category</dt><dd>{{$r.Code.CategoryText}}</dd><dt>Looked after by</dt><dd>{{or $r.TakenBy "nobody"}}</dd>{{if $r.Also}}<dt>Followed by</dt><dd>{{join $r.Also ", "}}</dd>{{end}}</dl>
+{{if $r.Open}}{{if can $ "operator"}}<div class="actions gap"><form method="post" action="/faults/{{$r.ID}}/take">{{csrf $}}<button type="submit">I look after it</button></form><form method="post" action="/faults/{{$r.ID}}/clear" data-confirm="Mark this fault as cleared now?">{{csrf $}}<button class="ghost" type="submit">Cleared</button></form></div>{{end}}
+<p class="hint">The fault ends by itself when the robot sends “cleared” or the next cycle.</p>{{end}}</section>
+<section class="card"><h2>What to do</h2>{{if $r.Code.Remedy}}<p class="note">{{$r.Code.Remedy}}</p>{{else}}<p class="hint">No instruction yet.{{if can $ "supervisor"}} <a href="/codes/{{$r.Code.ID}}/edit">Write one</a>{{end}}</p>{{end}}
+<p class="hint">Follow the safety rules of the cell before you enter it. A fault shown here says nothing about whether the robot can move.</p></section>
+<section class="card"><h2>Found and done</h2>{{if $r.Note}}<p class="note">{{$r.Note}}</p><p class="hint">{{$r.NoteBy}}</p>{{end}}
+{{if can $ "operator"}}<form method="post" action="/faults/{{$r.ID}}/note">{{csrf $}}<div class="field"><label for="note">{{if $r.Note}}Replace the note{{else}}Note{{end}}</label><textarea id="note" name="note" rows="3" maxlength="2000" required></textarea></div><button type="submit">Save</button></form>{{end}}</section>
+{{if and (can $ "supervisor") (not $r.Open)}}<section class="card"><h2>In the figures</h2><form method="post" action="/faults/{{$r.ID}}/void">{{csrf $}}{{if $r.Void}}<p>This fault is left out of all figures.</p><button type="submit">Count it again</button>
+{{else}}<input type="hidden" name="void" value="on"><div class="field"><label for="reason">Not a real fault, because</label><input id="reason" name="reason" maxlength="300" required placeholder="Robot was being taught"></div><button class="ghost" type="submit">Do not count</button>{{end}}</form>
+<p><a href="/fixes/new?code={{$r.Code.ID}}&amp;robot={{$r.Robot.ID}}">Plan a lasting fix</a></p></section>{{end}}
+{{template "history" .D.History}}</div>
+<h2>The same fault on this robot, {{.D.Total}} in all</h2>
+<div class="table-wrap"><table><thead><tr><th>Start</th><th>Length</th><th>Note</th></tr></thead><tbody>
+{{range .D.Same}}<tr><td class="time"><a href="/faults/{{.ID}}">{{datetime .At}}</a></td><td>{{template "faultend" .}}</td><td class="long">{{.Note}}</td></tr>{{else}}<tr><td colspan="3" class="empty">It never happened before.</td></tr>{{end}}</tbody></table></div>
+{{end}}

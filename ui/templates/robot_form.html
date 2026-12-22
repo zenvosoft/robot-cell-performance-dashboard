@@ -1,0 +1,10 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="{{if .D.ID}}/robots/{{.D.ID}}{{else}}/robots{{end}}">Back</a></div>
+{{if not .D.Cells}}<p class="flash warning">Add a cell first. <a href="/cells/new">Add cell</a></p>{{end}}
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}<input type="hidden" name="version" value="{{.D.F.Get "version"}}">
+<div class="form-grid">{{input .D.F "code" "Code, as the robot sends it" "text" "required" "maxlength=30"}}{{input .D.F "name" "Name" "text" "maxlength=80"}}{{choose .D.F "cell_id" "Cell" .D.Cells "required"}}
+{{input .D.F "maker" "Maker" "text" "maxlength=60"}}{{input .D.F "model" "Model" "text" "maxlength=60"}}{{input .D.F "serial" "Serial number" "text" "maxlength=60"}}
+{{input .D.F "idle_min" "Counts as standing after minutes without a cycle" "number" "required" "min=1" "max=1440"}}</div>
+{{if .D.ID}}{{checkbox .D.F "active" "In use"}}{{end}}
+<button type="submit">Save</button></form>
+{{end}}

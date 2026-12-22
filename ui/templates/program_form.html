@@ -1,0 +1,7 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="/programs">Back</a></div>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}<input type="hidden" name="version" value="{{.D.F.Get "version"}}">
+<div class="form-grid">{{input .D.F "code" "Code, as the robots send it" "text" "required" "maxlength=40"}}{{input .D.F "name" "Name" "text" "maxlength=80"}}{{input .D.F "target" "Target for the own time, seconds" "number" "min=0" "step=any"}}</div>
+{{if .D.ID}}{{checkbox .D.F "active" "In use"}}{{end}}
+<button type="submit">Save</button></form>
+{{end}}

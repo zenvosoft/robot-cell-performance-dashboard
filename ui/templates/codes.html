@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>Fault codes</h1>{{if can $ "supervisor"}}<a class="button" href="/codes/new">Add fault code</a>{{end}}</div>
+<form method="get" class="filters"><input type="search" name="q" value="{{.D.Q}}" placeholder="Code, text or category" aria-label="Search"><button type="submit">Search</button></form>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>Category</th><th>What to do</th><th></th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td><a href="/faults?code={{.ID}}">{{.Label}}</a></td><td>{{if .Category}}{{.CategoryText}}{{else}}{{badge "warn" "Not assigned"}}{{end}}</td><td class="long">{{.Remedy}}</td><td>{{if can $ "supervisor"}}<a href="/codes/{{.ID}}/edit">Edit</a>{{end}}</td></tr>
+{{else}}<tr><td colspan="4" class="empty">No fault codes found. Robots add them with their first fault.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}
